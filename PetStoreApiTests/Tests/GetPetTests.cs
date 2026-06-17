@@ -28,7 +28,7 @@ namespace PetStoreApiTests.Tests
         [Test]
         public void GetExistingPet_ShouldReturn200()
         {
-            int _petId = 123456; // Replace with a valid pet ID
+            int _petId = 3; // Replace with a valid pet ID
             var response = _apiClient.PollUntilSuccess($"pet/{_petId}", Method.Get);
             Assert.That(HttpStatusCode.OK, Is.EqualTo(response.StatusCode));
         }

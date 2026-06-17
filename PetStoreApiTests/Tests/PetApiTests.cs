@@ -32,17 +32,18 @@ namespace PetStoreApiTests.Tests
         {
             var pet = new
             {
-                id = "abc-" + new Random().Next(100000, 999999).ToString(),
+                id = new Random().Next(100000, 999999).ToString(),
                 name = "EndToEndTestDog",
                 photoUrls = new[] { "http://example.com/photo.png" },
                 status = "available"
             };
+            _petId = long.Parse(pet.id);
 
             var request = new RestRequest("pet", Method.Post);
             request.AddJsonBody(pet);
 
             var response = _client.Execute(request);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
         [Test, Order(2)]
@@ -58,11 +59,11 @@ namespace PetStoreApiTests.Tests
                 status = "sold"
             };
 
-            var request = new RestRequest("pet", Method.Get);
+            var request = new RestRequest("pet", Method.Put);
             request.AddJsonBody(updatedPet);
 
             var response = _client.Execute(request);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.InternalServerError));
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
         [Test, Order(3)]
@@ -78,7 +79,7 @@ namespace PetStoreApiTests.Tests
                 //PropertyNameCaseInsensitive = true
             });
 
-            Assert.That(pet.status, Is.EqualTo("pending"));
+            Assert.That(pet.status, Is.EqualTo("sold"));
         }
 
         [Test, Order(4)]
@@ -86,7 +87,7 @@ namespace PetStoreApiTests.Tests
         {
             //Assume.That(_petId, Is.GreaterThan(0));
             var response = _apiClient.PollUntilSuccess($"pet/{_petId}", Method.Delete);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.MethodNotAllowed));
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
         [Test, Order(5)]
@@ -94,7 +95,7 @@ namespace PetStoreApiTests.Tests
         {
             //Assume.That(_petId, Is.GreaterThan(0));
             var response = _apiClient.PollUntilSuccess($"pet/{_petId}", Method.Get);
-            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
         }
 
         public class Pet
